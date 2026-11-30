@@ -52,7 +52,7 @@ test('Black Friday expiry updates both visible pricing and product structured da
     assert.equal(Number(schema(after).offers.price),p.price);
     assert.equal(schema(after).offers.priceValidUntil,undefined);
     assert.ok(!after.includes('Bespaar 25%'));
-    assert.ok(!after.includes('BLACK FRIDAY'));
+    assert.ok(!after.includes('CYBER MONDAY'));
     assert.equal(schema(after).aggregateRating,undefined,'no invented ratings');
   }
 });

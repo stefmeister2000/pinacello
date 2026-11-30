@@ -28,6 +28,9 @@
   '.btn .bf-now,.atc .bf-now{color:inherit}'+
   '.www-campaign .hero-band .bf-now{color:#FFC72C}.www-campaign .hero-band .bf-chip{background:#fff;color:#000}'+
   '.bf-chip{display:inline-block;background:#000;color:#FFC72C;font-weight:800;font-size:13px;border-radius:999px;padding:3px 10px;margin-left:8px;vertical-align:middle}'+
+  '.bf-bar{background:#D8F520;color:#06103F;border-bottom-color:#06103F}.bf-bar strong{color:#06103F}.bf-bar .bf-cd{background:#06103F;color:#D8F520;font-size:17px;padding:3px 13px;vertical-align:middle}'+
+  '.bf-band{background:linear-gradient(120deg,#0A1A8F 0%,#1B3BFF 55%,#3D7BFF 100%);border-color:#D8F520}.bf-band::before{background:linear-gradient(rgba(216,245,32,.10) 1px,transparent 1px) 0 0/100% 34px,linear-gradient(90deg,rgba(216,245,32,.10) 1px,transparent 1px) 0 0/34px 100%}.bf-band .k{background:#D8F520;color:#06103F}.bf-band h2 em{color:#D8F520}.bf-band .go{background:#D8F520;color:#06103F}.bf-band .side::before{content:"Laatste uren";font-weight:800;font-size:15px;letter-spacing:.16em;text-transform:uppercase;color:#D8F520}html[lang=fr] .bf-band .side::before{content:"Dernières heures"}.bf-band .cd{gap:10px}.bf-band .cd div{color:#06103F;min-width:108px;padding:14px 8px 12px;border-radius:14px}.bf-band .cd b{font-size:60px;letter-spacing:-1px}.bf-band .cd span{font-size:12px;color:#4a5590}@media(max-width:760px){.bf-band .cd b{font-size:46px}.bf-band .side::before{text-align:center}}'+
+  '.bf-now{color:#1B3BFF}.bf-chip{background:#D8F520;color:#06103F}.www-campaign .hero-band .bf-now{color:#D8F520}'+
   '.bf-on .bundle .save,.bf-on .price-block .save,.bf-on .price-block>s,.bf-on .price-note{display:none!important}'+
   '@media(max-width:760px){.bf-band .in{grid-template-columns:minmax(0,1fr)}.bf-band .side{justify-items:stretch}.bf-band .cd{justify-content:space-between}.bf-band .cd div{flex:1;min-width:0}.bf-band .go{text-align:center}.bf-bar{font-size:12.5px}}';
   var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
@@ -45,21 +48,22 @@
   function start(){
     document.documentElement.classList.add('bf-on');
     var bar=document.createElement('div');bar.className='bf-bar';
-    bar.innerHTML='<strong>Black Friday: −25% op alles</strong> · automatisch afgetrokken aan de kassa · t/m maandag 30/11<span class="bf-cd"></span>';
+    bar.innerHTML='<strong>Cyber Monday: −25% op alles</strong> · automatisch afgetrokken aan de kassa · stopt vannacht om 23:59<span class="bf-cd"></span>';
     document.body.insertBefore(bar,document.body.firstChild);
 
-    var band=document.createElement('section');band.className='bf-band';band.setAttribute('aria-label','Black Friday');
-    band.innerHTML='<div class="in"><div><span class="k">Black Friday · t/m maandag 30/11</span><h2>−25% op <em>alles</em>.</h2>'+
+    var band=document.createElement('section');band.className='bf-band';band.setAttribute('aria-label','Cyber Monday');
+    band.innerHTML='<div class="in"><div><span class="k">Cyber Monday · laatste dag, tot 23:59</span><h2>−25% op <em>alles</em>.</h2>'+
       '<p>Alle flessen en pakketten. Automatisch afgetrokken aan de kassa, geen code nodig.</p></div>'+
       '<div class="side"><div class="cd">'+['dagen','uren','min','sec'].map(function(u){return '<div><b>00</b><span>'+u+'</span></div>';}).join('')+'</div>'+
-      '<a class="go" href="https://www.pinacello.com/shop?utm_source=promo&amp;utm_medium=banner&amp;utm_campaign=black-friday-2026">Shop alle deals →</a></div></div>';
+      '<a class="go" href="https://www.pinacello.com/shop?utm_source=promo&amp;utm_medium=banner&amp;utm_campaign=cyber-monday-2026">Shop alle deals →</a></div></div>';
     var hero=document.querySelector('header.hero'),aw=document.querySelector('.hero-awning'),main=document.querySelector('main');
     if(hero)hero.after(band);else if(aw)aw.after(band);else if(main)main.insertBefore(band,main.firstChild);
 
     function tick(){var ms=Math.max(0,END-Date.now()),d=Math.floor(ms/864e5),h=Math.floor(ms/36e5)%24,m=Math.floor(ms/6e4)%60,s=Math.floor(ms/1e3)%60;
       var v=[d,h,m,s].map(function(n){return String(n).padStart(2,'0');});
       band.querySelectorAll('.cd b').forEach(function(b,i){b.textContent=v[i];});
-      bar.querySelector('.bf-cd').textContent='nog '+d+'d '+v[1]+'u '+v[2]+'m';if(!ms)location.reload();}
+      band.querySelector('.cd div').hidden=!d;
+      bar.querySelector('.bf-cd').textContent=d?'nog '+d+'d '+v[1]+'u '+v[2]+'m':v[1]+':'+v[2]+':'+v[3];if(!ms)location.reload();}
     tick();setInterval(tick,1000);
     run();
     var busy=false;new MutationObserver(function(){if(busy)return;busy=true;requestAnimationFrame(function(){run();busy=false;});})
