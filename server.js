@@ -8,6 +8,36 @@ const crypto = require('crypto');
 const app = express();
 app.use(express.json());
 
+// ── promo.pinacello.com has moved to www.pinacello.com ──────────────────────
+// Every page on the promo domain redirects to its new home on www, keeping the query string (utm tags, ?p= and ?q=).
+// Still served here: /api/* (www uses the sign-up endpoints until its own Mailchimp key is set), /t.js, and
+// static files such as images, which old emails and ads may still load.
+const WWW = 'https://www.pinacello.com';
+const MOVED_PRODUCTS = new Set(['pinacello','cococello','calibana','frambolade','vaquero-rum-likeur','limoncello','gin-o-pomelo','ivoir-chocolade-whiskey']);
+const MOVED_PAGES = { 'kerst-triopakket':'/kerst-triopakket', 'drink-with-your-friends':'/drink-with-your-friends', privacy:'/privacy', terms:'/terms',
+  verhaal:'/over-ons', 'b2b-samenwerking':'/b2b', 'black-friday':'/shop' };
+function movedTo(path, query) {
+  const clean = path.replace(/\/+$/,'').replace(/\.html$/,'').replace(/^\//,'');
+  if (clean === '' || clean === 'index') return { to: '/products/' + (query.smaak === 'coco' ? 'cococello' : 'pinacello'), code: 302, drop: ['smaak'] };
+  if (clean === 'bestel') return { to: '/bestel', code: 302 };
+  const product = clean.replace(/^products\//,'');
+  if (MOVED_PRODUCTS.has(product)) return { to: '/products/' + product, code: 301 };
+  if (MOVED_PAGES[clean]) return { to: MOVED_PAGES[clean], code: 301 };
+  return { to: '/', code: 302 };
+}
+app.use((req, res, next) => {
+  if ((req.hostname || '').toLowerCase() !== 'promo.pinacello.com') return next();
+  if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+  if (req.path.startsWith('/api/') || req.path === '/t.js') return next();
+  if (/\.[a-z0-9]+$/i.test(req.path) && !req.path.endsWith('.html')) return next();   // images, css, js, fonts
+  const target = movedTo(req.path, req.query);
+  const params = new URLSearchParams(req.originalUrl.split('?')[1] || '');
+  (target.drop || []).forEach(k => params.delete(k));
+  const qs = params.toString();
+  res.set('Cache-Control', 'no-store');
+  return res.redirect(target.code, WWW + target.to + (qs ? '?' + qs : ''));
+});
+
 // ── Current: first-party tracking domain ────────────────────────────────────
 // promo.pinacello.com serves the Current pixel and forwards its events, so tracking runs on our own domain:
 // the visitor cookie is set by this server (Safari keeps it, unlike JavaScript cookies) and blockers see our domain.
